@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>程式設計實習 CH5 流程控制 互動線上測驗系統</title>
+<style>
+  :root {
+    --bg-main: #fdf8f5;
+    --card-bg: #ffffff;
+    --primary: #ff8fa3;
+    --primary-dark: #e06c82;
+    --secondary: #8ecae6;
+    --accent-mint: #b7e4c7;
+    --accent-yellow: #ffe599;
+    --text-main: #3d3535;
+    --text-muted: #7a6f6f;
+    --border-soft: #f0e4e1;
+    --shadow-soft: 0 6px 20px rgba(224, 108, 130, 0.08);
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  body {
+    margin: 0;
+    background: linear-gradient(135deg, #fdf8f5 0%, #f4f9fc 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  header {
+    background: linear-gradient(120deg, #ff9ebb 0%, #a2d2ff 100%);
+    color: #fff;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    border-bottom-left-radius: 28px;
+    border-bottom-right-radius: 28px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 1.65rem; letter-spacing: 0.5px; text-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+  header p { margin: 0; font-size: 0.95rem; opacity: 0.95; }
+
+  .container { max-width: 960px; margin: 22px auto; padding: 0 16px; }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-soft);
+    border: 2px solid var(--border-soft);
+  }
+
+  .section-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+
+  .input-group label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: var(--text-muted);
+  }
+  .input-group input, .input-group select {
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 12px;
+    border: 1.5px solid #e2d5d2;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+    background: #fffcfb;
+  }
+  .input-group input:focus, .input-group select:focus { border-color: var(--primary); }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    padding: 9px 15px;
+    border-radius: 999px;
+    border: 1.5px solid #e6d8d5;
+    background: #fff;
+    color: var(--text-main);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { background: #fff0f3; border-color: var(--primary); }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 3px 10px rgba(255, 143, 163, 0.35);
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border-soft);
+  }
+
+  .btn {
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: none;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-secondary { background: var(--secondary); color: #1d3557; }
+  .btn-outline { background: #fff; border: 1.5px solid #d8c8c5; color: var(--text-main); }
+
+  .status-bar {
+    position: sticky;
+    top: 10px;
+    z-index: 90;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    border-radius: 16px;
+    padding: 12px 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+    border: 1.5px solid var(--border-soft);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge {
+    background: #fff0f3;
+    color: var(--primary-dark);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+
+  .q-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1.5px solid var(--border-soft);
+    box-shadow: 0 3px 12px rgba(0,0,0,0.03);
+    transition: border-color 0.2s;
+  }
+  .q-card.correct { border-color: #52b788; background: #f6fff9; }
+  .q-card.wrong { border-color: #e63946; background: #fff8f8; }
+
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 1.03rem;
+    font-weight: 700;
+    line-height: 1.68;
+    white-space: pre-line;
+  }
+  .q-tag {
+    font-size: 0.78rem;
+    padding: 3px 9px;
+    border-radius: 8px;
+    background: #eef6fb;
+    color: #2b6cb0;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .code-box {
+    margin: 12px 0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #2b2d42;
+    color: #d8f3dc;
+    font-family: "JetBrains Mono", "Consolas", "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    white-space: pre;
+    border: 1.5px solid #3f425d;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.18);
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .opt-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1.5px solid #eadedd;
+    background: #fffdfd;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 0.96rem;
+    line-height: 1.45;
+  }
+  .opt-label:hover { background: #fff5f7; border-color: var(--primary); }
+  .opt-label input[type="radio"] { accent-color: var(--primary-dark); transform: scale(1.15); }
+  .opt-label.ans-right { background: #d8f3dc !important; border-color: #40916c !important; font-weight: 700; }
+  .opt-label.ans-wrong { background: #ffccd5 !important; border-color: #d90429 !important; }
+
+  .exp-box {
+    margin-top: 12px;
+    padding: 12px 15px;
+    border-radius: 12px;
+    background: #fff9db;
+    border-left: 4px solid #f59f00;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    white-space: pre-line;
+    display: none;
+  }
+  .exp-box.show { display: block; }
+
+  .score-banner {
+    background: linear-gradient(120deg, #ffd6e0 0%, #caffbf 100%);
+    border-radius: 18px;
+    padding: 22px;
+    text-align: center;
+    margin-bottom: 20px;
+    display: none;
+    border: 2px solid #fff;
+    box-shadow: var(--shadow-soft);
+  }
+  .score-banner.show { display: block; }
+  .score-num { font-size: 2.4rem; font-weight: 900; color: #c9184a; margin: 6px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>💻 程式設計實習 CH5 流程控制 互動線上測驗系統</h1>
+  <p>收錄「觀念與語法（8題）」與「程式追蹤與應用（24題）」，支援程式題數字動態隨機變化（共 32 題）</p>
+</header>
+
+<div class="container">
+  <div class="card">
+    <div class="section-title">📝 第一步：填寫基本資料</div>
+    <div class="grid-3" style="margin-bottom: 16px;">
+      <div class="input-group">
+        <label>班級</label>
+        <input type="text" id="stuClass" placeholder="例如：資訊一甲">
+      </div>
+      <div class="input-group">
+        <label>座號</label>
+        <input type="text" id="stuNo" placeholder="例如：01">
+      </div>
+      <div class="input-group">
+        <label>姓名</label>
+        <input type="text" id="stuName" placeholder="請輸入姓名">
+      </div>
+    </div>
+
+    <div class="section-title">📚 第二步：選擇單元範圍與出題模式</div>
+    <div class="tabs" id="sectionTabs">
+      <button class="tab-btn active" data-sec="ALL">全部題庫（32題）</button>
+      <button class="tab-btn" data-sec="concept">觀念與語法題（8題）</button>
+      <button class="tab-btn" data-sec="code_trace">程式追蹤與應用題（24題）</button>
+    </div>
+
+    <div class="toolbar">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <select id="modeSelect" onchange="applyFilter()" style="padding:9px 12px; border-radius:12px; border:1.5px solid #e2d5d2; font-weight:600;">
+          <option value="dynamic_all">顯示該範圍全部題目（程式題數字隨機變化）</option>
+          <option value="random25">隨機抽 25 題測驗（每題 4 分，數字隨機變化）</option>
+          <option value="static_all">顯示原題庫固定數字（依序練習）</option>
+        </select>
+        <button class="btn btn-secondary" onclick="applyFilter()">🔄 重新出題／換數字</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="score-banner" id="scoreBanner">
+    <div style="font-size:1.1rem; font-weight:700;" id="scoreStudentInfo"></div>
+    <div class="score-num" id="scoreValue">0 分</div>
+    <div id="scoreDetail" style="font-size:0.95rem; color:#4a4e69; margin-bottom:12px;"></div>
+    <button class="btn btn-outline" onclick="exportResultCSV()">📥 下載成績與作答明細 (CSV)</button>
+  </div>
+
+  <div class="status-bar">
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <span class="badge" id="progressBadge">已作答：0 / 0 題</span>
+      <span class="badge" style="background:#eef6fb; color:#1d3557;" id="timerBadge">⏱️ 00:00</span>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-outline" onclick="resetAnswers()">🗑️ 清空重寫</button>
+      <button class="btn btn-primary" onclick="submitQuiz()">✅ 交卷並自動批改</button>
+    </div>
+  </div>
+
+  <div id="quizContainer"></div>
+</div>
+
+<script>
+const BASE_QUESTIONS = [
+  { id: 1, secKey: "concept", secTag: "觀念與語法", q: "下列敘述何者錯誤？", opts: ["if後面一定要有else", "if後面可以有else if", "else前面一定要有if", "if跟else是互補關係"], ans: 0, exp: "if敘述可以單獨存在，不一定需要搭配else敘述。" },
+  { id: 2, secKey: "concept", secTag: "觀念與語法", q: "下列有關switch的用法，何者正確？", opts: ["default只能寫在switch的最後面", "case一定要使用break敘述作為結束", "case 'A':可以接受'a'和'A'的條件值", "default這一項是可有可無的"], ans: 3, exp: "switch敘述中的default項目是用來處理所有case都不匹配的情況，它是選用的（可有可無）。" },
+  { id: 3, secKey: "concept", secTag: "觀念與語法", q: "需精確控制執行次數時，用下列何者迴圈較為適當？", opts: ["for", "while", "do while", "break"], ans: 0, exp: "for迴圈通常用於已知執行次數的結構。" },
+  { id: 4, secKey: "concept", secTag: "觀念與語法", q: "無論如何都需執行一次時，用下列何者迴圈較為適當？", opts: ["for", "while", "do...while", "break"], ans: 2, exp: "do...while迴圈是先執行迴圈體，再判斷條件，因此至少會執行一次。" },
+  { id: 5, secKey: "concept", secTag: "觀念與語法", q: "下列何者為真？", opts: ["不同類型的迴圈可以互相混用", "while迴圈不用條件運算式", "for迴圈不用控制運算式", "continue可用來進入迴圈"], ans: 0, exp: "(A)正確。C++允許迴圈結構互相巢狀混用。" },
+  { id: 6, secKey: "concept", secTag: "觀念與語法", q: "下列關於條件運算子「(條件運算式)?(運算式1):(運算式2)」的敘述何者正確？", opts: ["當條件式為真時，執行運算式2", "當條件式為假時，執行運算式1", "當條件式為真時，執行運算式1及運算式2", "當條件式為假時，不執行運算式1"], ans: 3, exp: "條件為真時傳回運算式1的值，條件為假時傳回運算式2的值。故條件為假時，運算式1不會被執行／傳回。" },
+  { id: 7, secKey: "concept", secTag: "觀念與語法", q: "若想要印出九九乘法表，則較適合使用何種結構，能使程式碼精簡且正確？", opts: ["巢狀迴圈", "do while迴圈", "switch多條件分支", "if條件分支"], ans: 0, exp: "九九乘法表需要控制兩個變數（被乘數與乘數），最適合使用兩層的巢狀迴圈。" },
+  { id: 8, secKey: "concept", secTag: "觀念與語法", q: "若不小心寫出了無窮迴圈，則可以按下列何者強迫程式停止執行？", opts: ["Ctrl+C", "Ctrl+V", "Shift+C", "Shift+V"], ans: 0, exp: "在控制台程式中，Ctrl+C 是通用的中斷程式執行快捷鍵。" },
+  { id: 9, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, q: "在Dev-C++中，若 A=1, B=2，則執行敘述 if(A<B) { A+=B; } 後，下列選項何者正確？", opts: ["A=3", "A=2", "B = 1", "B = 3"], ans: 0, exp: "條件(1<2)為真，執行A=A+B，即A=1+2=3。" },
+  { id: 10, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "a=5; b=10;\nif(a<b)\n  a=b;", q: "下列程式片段執行後，a的值為何？", opts: ["5", "10", "50", "2"], ans: 1, exp: "條件(5<10)為真，執行a=b，故a變為10。" },
+  { id: 11, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "if(6>5||4>5)\n  cout<<\"A\";\nelse\n  cout<<\"B\";", q: "下列程式的執行結果為何？", opts: ["4", "6", "A", "B"], ans: 2, exp: "條件(6>5為真 或 4>5為假)，結果為真。執行 if 區塊，印出 A。" },
+  { id: 12, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "int a=5, b=0, c=0;\nif(a<5) {\n  a=a*3;\n  b=b+a;\n  c=c-2;\n} else {\n  b=b*a;\n  c=c+a;\n  a=a-2;\n}\ncout<<a+b+c;", q: "下列程式的執行結果為何？", opts: ["48", "8", "5", "a+b+c"], ans: 1, exp: "a=5，條件(a<5)為假。執行else區塊：b=0*5=0; c=0+5=5; a=5-2=3。最後輸出a+b+c = 3+0+5 = 8。" },
+  { id: 13, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "int a=9, b=5, c=6;\nif((a%b)>c)\n  cout << (b%a);\nelse\n  cout << (a%c);", q: "下列程式的執行結果為何？", opts: ["0", "1", "3", "5"], ans: 2, exp: "a%b=9%5=4。條件(4>6)為假。執行else，輸出a%c = 9%6 = 3。" },
+  { id: 14, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "int a=7, b=5, c=3;\nif(a>b) {\n  if(b>c)\n    cout << a;\n} else {\n  cout << b;\n}\ncout << c;", q: "下列程式的執行結果為何？", opts: ["3", "53", "73", "357"], ans: 2, exp: "條件(a>b, 7>5)為真，進入外層if。內層條件(b>c, 5>3)為真，輸出a (7)。else不執行。最後輸出c (3)。結果為73。" },
+  { id: 15, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "int d=15, m=20;\nif (d<7)\n  m=m+7;\nelse if (d<11)\n  m=m+3;\nelse\n  m=m+10;\ncout<<m;", q: "下列程式的執行結果為何？", opts: ["20", "30", "100", "23"], ans: 1, exp: "d=15。前兩個條件均為假，執行else區塊：m=20+10=30。" },
+  { id: 16, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "int x=20;\nswitch(x) {\n  case 5:\n    cout << \"a\";\n    break;\n  case 15:\n    cout << \"b\";\n    break;\n  case 20:\n    cout << \"c\";\n    break;\n}", q: "下列程式的執行結果為何？", opts: ["a", "b", "c", "20"], ans: 2, exp: "x=20，匹配 case 20，印出 c 後 break。" },
+  { id: 17, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "for(int i = 0; i<15; i+=3)\n  cout<<\"$\";", q: "下列程式的執行結果為何？", opts: ["$", "$$", "$$$", "$$$$$"], ans: 3, exp: "迴圈i值為0, 3, 6, 9, 12時滿足條件，共執行5次，印出 $$$$$。" },
+  { id: 18, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "int i;\nfor(i=1;i<10;i++)\n  i=i+3;\ncout << i;", q: "下列程式的執行結果為何？", opts: ["0", "10", "11", "13"], ans: 3, exp: "執行過程：\n1. i=1，條件1<10真，迴圈內i=1+3=4，迴圈後i++為5。\n2. i=5，條件5<10真，迴圈內i=5+3=8，迴圈後i++為9。\n3. i=9，條件9<10真，迴圈內i=9+3=12，迴圈後i++為13。\n4. i=13，條件13<10假，離開迴圈。輸出13。" },
+  { id: 19, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "int s=0;\nfor(int k = 1; k <= 4; k++)\n  s=s+(k%2);\ncout << s;", q: "下列程式的執行結果為何？", opts: ["2", "4", "6", "10"], ans: 0, exp: "k從1到4，k%2依序為1, 0, 1, 0。總和s = 1+0+1+0 = 2。" },
+  { id: 20, secKey: "code_trace", secTag: "程式應用", code: "int s=0;\nfor(int i=1; i<=10; i+=3)\n  s+=i;\ncout << s;", q: "下列程式具有什麼功能？", opts: ["計算 1+2+...+100 總和", "計算1+4+7+10的總和", "計算 1+3+5+7+9 的總和", "計算1*3*5*...*9 的總和"], ans: 1, exp: "i從1開始，每次加3，直到超過10。i值依序為1, 4, 7, 10。功能為計算這四個數的和。" },
+  { id: 21, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "int i=0, sum=0;\nwhile(i<10) {\n  sum=sum+i;\n  i = i + 2;\n}\ncout << sum;", q: "下列程式的執行結果為何？", opts: ["10", "20", "30", "90"], ans: 1, exp: "i值依序為0, 2, 4, 6, 8時進入迴圈。sum = 0+2+4+6+8 = 20。" },
+  { id: 22, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "int t=0, s=1;\nwhile(s<=3) {\n  s=s+1;\n  t=t+s*(s-1);\n}\ncout<<t+s;", q: "下列程式的執行結果為何？", opts: ["18", "22", "24", "25"], ans: 2, exp: "執行過程：\n1. s=1，真。s=2, t=0+2*1=2。\n2. s=2，真。s=3, t=2+3*2=8。\n3. s=3，真。s=4, t=8+4*3=20。\n4. s=4，假。離開。輸出t+s = 20+4 = 24。" },
+  { id: 23, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "int a=1, b=5;\nwhile (b<10) {\n  b=b+2*a;\n  a=a+1;\n}\ncout << b;", q: "下列程式的執行結果為何？", opts: ["5", "7", "11", "15"], ans: 2, exp: "執行過程：\n1. b=5，真。b=5+2*1=7, a=2。\n2. b=7，真。b=7+2*2=11, a=3。\n3. b=11，假。離開。輸出11。" },
+  { id: 24, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "int x=15, y = 9, z;\nwhile(y>0){\n  z = x % y;\n  x=y;\n  y=z;\n}\ncout<<x;", q: "下列程式的執行結果為何？", opts: ["0", "3", "6", "9"], ans: 1, exp: "這是輾轉相除法求最大公因數。GCD(15, 9) = 3。" },
+  { id: 25, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "int c=3;\ndouble s=1;\nwhile(c<=20) {\n  s=s*c/(c-2);\n  c=c+1;\n}\ncout<<s;", q: "下列程式的執行結果為何？", opts: ["20", "171", "190", "380"], ans: 2, exp: "運算式為 1 * (3/1) * (4/2) * (5/3) * ... * (20/18)。中間項會消去，剩下 (20*19)/(2*1) = 190。" },
+  { id: 26, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "for(int i=6; i>=1; i=i-2)\n  for(int k=1; k<=i;k++)\n    cout<<\"*\";", q: "下列程式的執行結果會有幾個*號？", opts: ["8", "10", "12", "14"], ans: 2, exp: "內層迴圈執行次數依序為 i=6, 4, 2。總次數 = 6+4+2 = 12 次。" },
+  { id: 27, secKey: "code_trace", secTag: "程式應用", code: "for(int i=0; i<=100; i+=10)\n  cout<<\"C++\";", q: "下列程式無法正確輸出10次的 \"C++\"，請問下列哪一個修改方式依然無法正確輸出10次的 \"C++\"？", opts: ["需將i <= 100和i+=10分別修正為i<10和i +=1", "需要將i=0修正為i = 1", "需要將i<=100修正為 i<100", "需要將i = 0和i<=100分別修正為i=10和i<100"], ans: 3, exp: "原程式執行i=0,10,...,100共11次。(A)(B)(C)皆可修正為10次。(D)修正後為i=10到99，每次加10，共9次，依然不是10次。" },
+  { id: 28, secKey: "code_trace", secTag: "程式應用", code: "while(a<12)\n  a=a+5;\nif(a<15)\n  a=a+6;\nif(a<11)\n  a=5;", q: "下列程式碼，哪一行可能永遠都執行不到？", opts: ["a=a+5;", "a=a+6;", "a=5;", "全都執行得到"], ans: 2, exp: "離開while迴圈時，a必 >= 12。因此最後一個 if(a<11) 永遠為假，其內部的 a=5 永遠不會執行。" },
+  { id: 29, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "int x=10;\nfor (int i=1; i<=3; i++)\n  for (int j=1; j<=3 ; j++) {\n    if ((i+j)==2)\n      x=x+1;\n    if ((i+j)==3)\n      x=x+2;\n    if ((i+j)==4)\n      x=x+3;\n  }\ncout<<x;", q: "下列程式執行後，輸出的值為何？", opts: ["14", "16", "20", "24"], ans: 3, exp: "i+j 的組合：\n=2的有(1,1) 1次。x+=1*1=1\n=3的有(1,2),(2,1) 2次。x+=2*2=4\n=4的有(1,3),(2,2),(3,1) 3次。x+=3*3=9\n總和x = 10 + 1 + 4 + 9 = 24。" },
+  { id: 30, secKey: "code_trace", secTag: "程式應用", code: "switch(x) {\n  case 1:\n  case 2: y=1; break;\n  case 3: y=2; break;\n  default: y=3;\n}", q: "下列switch敘述程式碼可以如何以if…else改寫？", opts: ["if(x==1||x==2) y=1; else if(x==3) y=2; else y=3;", "if(x==1) y=1; else if(x==2) y=2; else if(x==3) y=3;", "if(x==1 && x==2) y=1; else if(x==2) y=2; else y=3;", "if(x==1) y; else if(x==2 || x==3) y=2; y=3;"], ans: 0, exp: "case 1 沒有 break 會掉入 case 2，故 x 為 1 或 2 時 y=1。x 為 3 時 y=2。其餘 y=3。(A)完全符合。" },
+  { id: 31, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "int a=3;\nfor (int i=0; i<25; i+=2) {\n  i = i + a;\n  cout<<i<<\" \";\n}", q: "下列程式片段執行後，輸出為何？", opts: ["3 8 13 18 23", "3 7 11 15 19 23", "4 9 14 19 24", "4 8 12 16 20 24"], ans: 0, exp: "執行過程：\n1. i=0，真。迴圈內i=0+3=3，輸出3。迴圈後i+=2變5。\n2. i=5，真。迴圈內i=5+3=8，輸出8。迴圈後i+=2變10。\n依此類推，輸出 3 8 13 18 23。當迴圈內i變23，迴圈後i變25，判斷 25<25 為假停止。" },
+  { id: 32, secKey: "code_trace", secTag: "程式追蹤", dynamic: true, code: "int num=1;\nif (num>0) {\n  num=5;\n  if (num>3) {\n    num=7;\n    if (num%2==0) {\n      num=1;\n    } else {\n      num=0;\n    }\n  } else if (num>7) {\n    num=4;\n  } else {\n    num=2;\n  }\n  if (num)\n    num=8;\n}\ncout << num;", q: "下列程式片段執行後，輸出為何？", opts: ["0", "7", "8", "9"], ans: 0, exp: "執行過程：\n1. num=1 > 0真。進入。\n2. num=5。\n3. num=5 > 3真。進入。num=7。\n4. num=7 % 2 == 0假。執行內層else。num=0。\n5. 跳出內層所有if-else。\n6. if(num) 即 if(0) 為假。不執行 num=8。\n7. 跳出外層if。輸出0。" }
+];
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function buildRandomizedOptions(correctVal, wrongGeneratorFn) {
+  const correctStr = String(correctVal);
+  const wrongSet = new Set();
+  let safety = 0;
+  while (wrongSet.size < 3 && safety < 150) {
+    const w = String(wrongGeneratorFn());
+    if (w !== correctStr && w !== "undefined" && w !== "NaN") {
+      wrongSet.add(w);
+    }
+    safety++;
+  }
+  let fallback = 1;
+  while (wrongSet.size < 3) {
+    const w = isNaN(Number(correctStr)) ? `${correctStr}_${fallback}` : String(Number(correctStr) + fallback * 3);
+    if (w !== correctStr) wrongSet.add(w);
+    fallback++;
+  }
+  const opts = [correctStr, ...Array.from(wrongSet)];
+  for (let i = opts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [opts[i], opts[j]] = [opts[j], opts[i]];
+  }
+  return { opts, ans: opts.indexOf(correctStr) };
+}
+
+function generateDynamicQuestion(baseQ) {
+  if (!baseQ.dynamic) return Object.assign({}, baseQ, { opts: baseQ.opts.slice() });
+
+  switch (baseQ.id) {
+    case 9: {
+      const A = randInt(2, 8);
+      const B = randInt(A + 1, 15);
+      const isLess = Math.random() < 0.7;
+      const resA = isLess ? A + B : A;
+      const op = isLess ? "<" : ">";
+      const correct = `A=${resA}`;
+      const { opts, ans } = buildRandomizedOptions(correct, () => {
+        const v = pickRandom(["A", "B"]);
+        const candidates = [A, B, A + B, B - A, A + 1, B + 2];
+        return `${v}=${pickRandom(candidates)}`;
+      });
+      return Object.assign({}, baseQ, {
+        q: `在Dev-C++中，若 A=${A}, B=${B}，則執行敘述 if(A${op}B) { A+=B; } 後，下列選項何者正確？`,
+        opts, ans,
+        exp: `條件(${A}${op}${B})為${isLess ? `真，執行A=A+B，即A=${A}+${B}=${resA}` : `假，不執行大括號內容，A維持${A}`}。`
+      });
+    }
+    case 10: {
+      const a = randInt(3, 12);
+      const b = randInt(13, 25);
+      const condLess = Math.random() < 0.75;
+      const result = condLess ? b : a;
+      const op = condLess ? "<" : ">";
+      const { opts, ans } = buildRandomizedOptions(result, () =>
+        pickRandom([a, b, a + b, b - a, a * 2, Math.floor(b / 2)])
+      );
+      return Object.assign({}, baseQ, {
+        code: `a=${a}; b=${b};\nif(a${op}b)\n  a=b;`,
+        opts, ans,
+        exp: `條件(${a}${op}${b})為${condLess ? `真，執行a=b，故a變為${b}` : `假，不執行a=b，a維持${a}`}。`
+      });
+    }
+    case 11: {
+      const n1 = randInt(2, 9), n2 = randInt(2, 9);
+      const n3 = randInt(2, 9), n4 = randInt(2, 9);
+      const isOr = Math.random() < 0.6;
+      const logicOp = isOr ? "||" : "&&";
+      const cond = isOr ? (n1 > n2 || n3 > n4) : (n1 > n2 && n3 > n4);
+      const tStr = pickRandom(["A", "X", "Yes"]);
+      const fStr = pickRandom(["B", "Y", "No"]);
+      const correct = cond ? tStr : fStr;
+      const { opts, ans } = buildRandomizedOptions(correct, () =>
+        pickRandom([tStr, fStr, String(n1), String(n2), String(n3), "Error", "0"])
+      );
+      return Object.assign({}, baseQ, {
+        code: `if(${n1}>${n2}${logicOp}${n3}>${n4})\n  cout<<"${tStr}";\nelse\n  cout<<"${fStr}";`,
+        opts, ans,
+        exp: `(${n1}>${n2}為${n1 > n2 ? "真" : "假"} ${isOr ? "或" : "且"} ${n3}>${n4}為${n3 > n4 ? "真" : "假"})，整體條件為${cond ? "真" : "假"}，故印出 ${correct}。`
+      });
+    }
+    case 12: {
+      const a0 = randInt(3, 8);
+      const thresh = pickRandom([a0, a0 + 2, a0 - 1]);
+      const m = randInt(2, 4);
+      const sub = randInt(1, 3);
+      let a = a0, b = 0, c = 0;
+      if (a < thresh) {
+        a = a * m; b = b + a; c = c - sub;
+      } else {
+        b = b * a; c = c + a; a = a - sub;
+      }
+      const res = a + b + c;
+      const { opts, ans } = buildRandomizedOptions(res, () =>
+        pickRandom([res + 2, res - 2, res + 5, a0 * m * 2 - sub, a0, "a+b+c", res + 10])
+      );
+      return Object.assign({}, baseQ, {
+        code: `int a=${a0}, b=0, c=0;\nif(a<${thresh}) {\n  a=a*${m};\n  b=b+a;\n  c=c-${sub};\n} else {\n  b=b*a;\n  c=c+a;\n  a=a-${sub};\n}\ncout<<a+b+c;`,
+        opts, ans,
+        exp: `a=${a0}，條件(a<${thresh})為${a0 < thresh ? "真，執行if區塊" : "假，執行else區塊"}：執行後 a=${a}, b=${b}, c=${c}，輸出 a+b+c = ${res}。`
+      });
+    }
+    case 13: {
+      const b = randInt(4, 7);
+      const a = randInt(b + 2, b + 8);
+      const c = randInt(4, 8);
+      const cond = (a % b) > c;
+      const res = cond ? (b % a) : (a % c);
+      const { opts, ans } = buildRandomizedOptions(res, () =>
+        pickRandom([0, 1, 2, 3, 4, 5, 6, a % b, b % a, a % c])
+      );
+      return Object.assign({}, baseQ, {
+        code: `int a=${a}, b=${b}, c=${c};\nif((a%b)>c)\n  cout << (b%a);\nelse\n  cout << (a%c);`,
+        opts, ans,
+        exp: `a%b = ${a}%${b} = ${a % b}。條件(${a % b}>${c})為${cond ? `真，執行if輸出 b%a = ${b}%${a} = ${res}` : `假，執行else輸出 a%c = ${a}%${c} = ${res}`}。`
+      });
+    }
+    case 14: {
+      const b = randInt(4, 7);
+      const a = randInt(b + 1, 9);
+      const c = randInt(1, b - 1);
+      const res = `${a}${c}`;
+      const { opts, ans } = buildRandomizedOptions(res, () =>
+        pickRandom([`${c}`, `${b}${c}`, `${a}${b}${c}`, `${c}${b}${a}`, `${a + c}`, `${b}${a}`])
+      );
+      return Object.assign({}, baseQ, {
+        code: `int a=${a}, b=${b}, c=${c};\nif(a>b) {\n  if(b>c)\n    cout << a;\n} else {\n  cout << b;\n}\ncout << c;`,
+        opts, ans,
+        exp: `a>b (${a}>${b})為真，進入外層if；內層 b>c (${b}>${c})亦為真，輸出a (${a})，最後輸出c (${c})，結果為 ${res}。`
+      });
+    }
+    case 15: {
+      const d = randInt(5, 18);
+      const m0 = pickRandom([10, 15, 20, 25]);
+      const add1 = randInt(4, 9), add2 = randInt(2, 6), add3 = randInt(8, 15);
+      let m = m0, branch = "";
+      if (d < 7) { m += add1; branch = `d<7 為真，m=${m0}+${add1}`; }
+      else if (d < 12) { m += add2; branch = `d<12 為真，m=${m0}+${add2}`; }
+      else { m += add3; branch = `前兩條件皆假，執行else，m=${m0}+${add3}`; }
+      const { opts, ans } = buildRandomizedOptions(m, () =>
+        pickRandom([m0, m0 + add1, m0 + add2, m0 + add3, m + 5, m - 3, m0 + add1 + add2])
+      );
+      return Object.assign({}, baseQ, {
+        code: `int d=${d}, m=${m0};\nif (d<7)\n  m=m+${add1};\nelse if (d<12)\n  m=m+${add2};\nelse\n  m=m+${add3};\ncout<<m;`,
+        opts, ans,
+        exp: `d=${d}，${branch}，故輸出 ${m}。`
+      });
+    }
+    case 16: {
+      const c1 = randInt(5, 10);
+      const c2 = c1 + randInt(5, 10);
+      const c3 = c2 + randInt(5, 10);
+      const chosen = pickRandom([{ val: c1, out: "a" }, { val: c2, out: "b" }, { val: c3, out: "c" }]);
+      const { opts, ans } = buildRandomizedOptions(chosen.out, () =>
+        pickRandom(["a", "b", "c", String(chosen.val), "ab", "bc", "error"])
+      );
+      return Object.assign({}, baseQ, {
+        code: `int x=${chosen.val};\nswitch(x) {\n  case ${c1}:\n    cout << "a";\n    break;\n  case ${c2}:\n    cout << "b";\n    break;\n  case ${c3}:\n    cout << "c";\n    break;\n}`,
+        opts, ans,
+        exp: `x=${chosen.val}，匹配 case ${chosen.val}，印出 ${chosen.out} 後 break。`
+      });
+    }
+    case 17: {
+      const step = randInt(2, 4);
+      const count = randInt(3, 6);
+      const limit = step * count;
+      const sym = pickRandom(["$", "*", "#"]);
+      const res = sym.repeat(count);
+      const { opts, ans } = buildRandomizedOptions(res, () => {
+        const wrongCnt = pickRandom([count - 1, count + 1, count + 2, 1, 2]);
+        return sym.repeat(Math.max(1, wrongCnt));
+      });
+      return Object.assign({}, baseQ, {
+        code: `for(int i = 0; i<${limit}; i+=${step})\n  cout<<"${sym}";`,
+        opts, ans,
+        exp: `i從0開始每次加${step}，小於${limit}時執行，共執行${count}次，印出 ${res}。`
+      });
+    }
+    case 18: {
+      const limit = randInt(8, 14);
+      const add = randInt(2, 4);
+      let i;
+      for (i = 1; i < limit; i++) { i = i + add; }
+      const { opts, ans } = buildRandomizedOptions(i, () =>
+        pickRandom([0, limit, limit - 1, i - 1, i + 1, i - add, i + add])
+      );
+      return Object.assign({}, baseQ, {
+        code: `int i;\nfor(i=1;i<${limit};i++)\n  i=i+${add};\ncout << i;`,
+        opts, ans,
+        exp: `每次迴圈內 i 加 ${add}，迴圈更新再執行 i++（相當於每輪共加 ${add + 1}），當 i>=${limit} 時結束，最終 i=${i}。`
+      });
+    }
+    case 19: {
+      const endK = randInt(4, 8);
+      let s = 0;
+      for (let k = 1; k <= endK; k++) { s = s + (k % 2); }
+      const { opts, ans } = buildRandomizedOptions(s, () =>
+        pickRandom([s + 1, s + 2, Math.max(0, s - 1), endK, endK * 2, s + 4])
+      );
+      return Object.assign({}, baseQ, {
+        code: `int s=0;\nfor(int k = 1; k <= ${endK}; k++)\n  s=s+(k%2);\ncout << s;`,
+        opts, ans,
+        exp: `k從1到${endK}，奇數時 k%2=1、偶數時 k%2=0，共有 ${s} 個奇數，總和 s = ${s}。`
+      });
+    }
+    case 21: {
+      const step = pickRandom([2, 3]);
+      const limit = step * randInt(4, 6);
+      let i = 0, sum = 0;
+      const terms = [];
+      while (i < limit) { terms.push(i); sum = sum + i; i = i + step; }
+      const { opts, ans } = buildRandomizedOptions(sum, () =>
+        pickRandom([sum + limit, Math.max(2, sum - step * 2), sum + step, limit * 2, sum - limit])
+      );
+      return Object.assign({}, baseQ, {
+        code: `int i=0, sum=0;\nwhile(i<${limit}) {\n  sum=sum+i;\n  i = i + ${step};\n}\ncout << sum;`,
+        opts, ans,
+        exp: `i值依序為 ${terms.join(", ")} 時進入迴圈，總和 sum = ${sum}。`
+      });
+    }
+    case 22: {
+      const maxS = randInt(3, 5);
+      let t = 0, s = 1;
+      while (s <= maxS) { s = s + 1; t = t + s * (s - 1); }
+      const res = t + s;
+      const { opts, ans } = buildRandomizedOptions(res, () =>
+        pickRandom([t, res - 2, res + 2, res + 4, t - s, res - 4])
+      );
+      return Object.assign({}, baseQ, {
+        code: `int t=0, s=1;\nwhile(s<=${maxS}) {\n  s=s+1;\n  t=t+s*(s-1);\n}\ncout<<t+s;`,
+        opts, ans,
+        exp: `迴圈執行 ${maxS} 次後結束，此時 s=${s}, t=${t}，輸出 t+s = ${t}+${s} = ${res}。`
+      });
+    }
+    case 23: {
+      const b0 = randInt(2, 6);
+      const limit = randInt(10, 18);
+      let a = 1, b = b0;
+      while (b < limit) { b = b + 2 * a; a = a + 1; }
+      const { opts, ans } = buildRandomizedOptions(b, () =>
+        pickRandom([b0, b - 2, b + 2, b + 4, limit, a + b])
+      );
+      return Object.assign({}, baseQ, {
+        code: `int a=1, b=${b0};\nwhile (b<${limit}) {\n  b=b+2*a;\n  a=a+1;\n}\ncout << b;`,
+        opts, ans,
+        exp: `b從${b0}開始依序加上 2*1, 2*2, ... 直到 b>=${limit} 停止，最終 b=${b}。`
+      });
+    }
+    case 24: {
+      const gcd = pickRandom([3, 4, 5, 6, 7]);
+      const m1 = pickRandom([3, 5, 7]);
+      const m2 = pickRandom([2, 4]);
+      const x0 = gcd * m1;
+      const y0 = gcd * m2;
+      const { opts, ans } = buildRandomizedOptions(gcd, () =>
+        pickRandom([0, gcd * 2, gcd + 2, Math.max(1, gcd - 1), y0, x0 - y0])
+      );
+      return Object.assign({}, baseQ, {
+        code: `int x=${x0}, y = ${y0}, z;\nwhile(y>0){\n  z = x % y;\n  x=y;\n  y=z;\n}\ncout<<x;`,
+        opts, ans,
+        exp: `這是輾轉相除法求最大公因數，GCD(${x0}, ${y0}) = ${gcd}。`
+      });
+    }
+    case 25: {
+      const n = pickRandom([10, 12, 15, 18, 20]);
+      const res = (n * (n - 1)) / 2;
+      const { opts, ans } = buildRandomizedOptions(res, () =>
+        pickRandom([n, n * (n - 1), ((n - 1) * (n - 2)) / 2, res + n, res - n])
+      );
+      return Object.assign({}, baseQ, {
+        code: `int c=3;\ndouble s=1;\nwhile(c<=${n}) {\n  s=s*c/(c-2);\n  c=c+1;\n}\ncout<<s;`,
+        opts, ans,
+        exp: `連乘對消後剩下 (${n}*${n - 1})/(2*1) = ${res}。`
+      });
+    }
+    case 26: {
+      const startI = pickRandom([5, 6, 7, 8]);
+      let count = 0;
+      const rows = [];
+      for (let i = startI; i >= 1; i = i - 2) { rows.push(i); count += i; }
+      const { opts, ans } = buildRandomizedOptions(count, () =>
+        pickRandom([count - 2, count + 2, count + 4, Math.max(2, count - 4), startI * 2])
+      );
+      return Object.assign({}, baseQ, {
+        code: `for(int i=${startI}; i>=1; i=i-2)\n  for(int k=1; k<=i;k++)\n    cout<<"*";`,
+        opts, ans,
+        exp: `外層 i 依序為 ${rows.join(", ")}，星號總數 = ${rows.join("+")} = ${count} 個。`
+      });
+    }
+    case 29: {
+      const x0 = randInt(5, 15);
+      const v1 = randInt(1, 3), v2 = randInt(1, 3), v3 = randInt(1, 3);
+      const res = x0 + 1 * v1 + 2 * v2 + 3 * v3;
+      const { opts, ans } = buildRandomizedOptions(res, () =>
+        pickRandom([res - 2, res + 2, res + 4, x0 + v1 + v2 + v3, res - 4])
+      );
+      return Object.assign({}, baseQ, {
+        code: `int x=${x0};\nfor (int i=1; i<=3; i++)\n  for (int j=1; j<=3 ; j++) {\n    if ((i+j)==2)\n      x=x+${v1};\n    if ((i+j)==3)\n      x=x+${v2};\n    if ((i+j)==4)\n      x=x+${v3};\n  }\ncout<<x;`,
+        opts, ans,
+        exp: `i+j=2有1次、i+j=3有2次、i+j=4有3次，總和 x = ${x0} + 1*${v1} + 2*${v2} + 3*${v3} = ${res}。`
+      });
+    }
+    case 31: {
+      const a = randInt(2, 4);
+      const step = pickRandom([2, 3]);
+      const limit = randInt(20, 28);
+      const seq = [];
+      for (let i = 0; i < limit; i += step) { i = i + a; seq.push(i); }
+      const correct = seq.join(" ");
+      const { opts, ans } = buildRandomizedOptions(correct, () => {
+        const shift = pickRandom([-1, 1, 2]);
+        const fake = seq.map((val, idx) => val + shift + (Math.random() < 0.3 ? idx : 0));
+        return fake.join(" ");
+      });
+      return Object.assign({}, baseQ, {
+        code: `int a=${a};\nfor (int i=0; i<${limit}; i+=${step}) {\n  i = i + a;\n  cout<<i<<" ";\n}`,
+        opts, ans,
+        exp: `每輪迴圈內先執行 i=i+${a} 並輸出，結束後再執行 i+=${step}，依序輸出：${correct}。`
+      });
+    }
+    case 32: {
+      const nInit = randInt(2, 6);
+      const modVal = pickRandom([2, 3]);
+      const vEven = randInt(1, 3);
+      const vOdd = pickRandom([0, 4, 6]);
+      const vFinal = randInt(7, 9);
+      let num = 1;
+      if (num > 0) {
+        num = 5;
+        if (num > 3) {
+          num = nInit;
+          if (num % modVal === 0) num = vEven;
+          else num = vOdd;
+        }
+        if (num) num = vFinal;
+      }
+      const { opts, ans } = buildRandomizedOptions(num, () =>
+        pickRandom([0, nInit, vEven, vOdd, vFinal, 5])
+      );
+      return Object.assign({}, baseQ, {
+        code: `int num=1;\nif (num>0) {\n  num=5;\n  if (num>3) {\n    num=${nInit};\n    if (num%${modVal}==0) {\n      num=${vEven};\n    } else {\n      num=${vOdd};\n    }\n  } else if (num>7) {\n    num=4;\n  } else {\n    num=2;\n  }\n  if (num)\n    num=${vFinal};\n}\ncout << num;`,
+        opts, ans,
+        exp: `進入內層後 num=${nInit}，判斷 ${nInit}%${modVal}==0 為${nInit % modVal === 0 ? `真，num=${vEven}` : `假，num=${vOdd}`}；接著判斷 if(num) 為${num !== 0 ? `真，執行 num=${vFinal}` : `假(0)，維持 0`}，最終輸出 ${num}。`
+      });
+    }
+    default:
+      return Object.assign({}, baseQ, { opts: baseQ.opts.slice() });
+  }
+}
+
+let currentSection = 'ALL';
+let currentList = [];
+let userAnswers = {};
+let isSubmitted = false;
+let timerSeconds = 0;
+let timerInterval = null;
+
+// 動態更新頁籤題數
+document.querySelector('[data-sec="ALL"]').textContent = `全部題庫（${BASE_QUESTIONS.length}題）`;
+document.querySelector('[data-sec="concept"]').textContent = `觀念與語法題（${BASE_QUESTIONS.filter(q => q.secKey === 'concept').length}題）`;
+document.querySelector('[data-sec="code_trace"]').textContent = `程式追蹤與應用題（${BASE_QUESTIONS.filter(q => q.secKey === 'code_trace').length}題）`;
+
+document.querySelectorAll('#sectionTabs .tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#sectionTabs .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentSection = btn.dataset.sec;
+    applyFilter();
+  });
+});
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerSeconds = 0;
+  document.getElementById('timerBadge').textContent = '⏱️ 00:00';
+  timerInterval = setInterval(() => {
+    if (!isSubmitted) {
+      timerSeconds++;
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timerBadge').textContent = `⏱️ ${m}:${s}`;
+    }
+  }, 1000);
+}
+
+function shuffleArray(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function isQuestionCorrect(item) {
+  return userAnswers[item.uid] === item.ans;
+}
+
+function applyFilter() {
+  isSubmitted = false;
+  userAnswers = {};
+  document.getElementById('scoreBanner').classList.remove('show');
+  const mode = document.getElementById('modeSelect').value;
+
+  let pool = currentSection === 'ALL'
+    ? BASE_QUESTIONS.slice()
+    : BASE_QUESTIONS.filter(q => q.secKey === currentSection);
+
+  if (mode === 'random25') {
+    pool = shuffleArray(pool).slice(0, 25).map((q, idx) => Object.assign(generateDynamicQuestion(q), { uid: 'q_' + q.id + '_' + idx }));
+  } else if (mode === 'dynamic_all') {
+    pool = pool.map((q, idx) => Object.assign(generateDynamicQuestion(q), { uid: 'q_' + q.id + '_' + idx }));
+  } else {
+    pool = pool.map((q, idx) => Object.assign({}, q, { opts: q.opts.slice(), uid: 'q_' + q.id + '_' + idx }));
+  }
+
+  currentList = pool;
+  renderQuestions();
+  updateProgress();
+  startTimer();
+}
+
+function renderQuestions() {
+  const container = document.getElementById('quizContainer');
+  if (currentList.length === 0) {
+    container.innerHTML = '<div class="card" style="text-align:center;">此篩選條件下沒有題目。</div>';
+    return;
+  }
+
+  const labels = ['A', 'B', 'C', 'D'];
+  let html = '';
+  currentList.forEach((item, index) => {
+    const uVal = userAnswers[item.uid];
+    const right = isSubmitted ? isQuestionCorrect(item) : false;
+    let cardClass = 'q-card';
+    if (isSubmitted) {
+      cardClass += right ? ' correct' : ' wrong';
+    }
+
+    let codeHtml = '';
+    if (item.code) {
+      codeHtml = `<pre class="code-box">${escapeHtml(item.code)}</pre>`;
+    }
+
+    let answerHtml = '<div class="options">';
+    item.opts.forEach((optText, optIdx) => {
+      const checked = (uVal === optIdx) ? 'checked' : '';
+      const disabled = isSubmitted ? 'disabled' : '';
+      let optClass = 'opt-label';
+      if (isSubmitted) {
+        if (optIdx === item.ans) optClass += ' ans-right';
+        else if (uVal === optIdx && optIdx !== item.ans) optClass += ' ans-wrong';
+      }
+      answerHtml += `
+        <label class="${optClass}">
+          <input type="radio" name="q_${item.uid}" value="${optIdx}" ${checked} ${disabled} onchange="selectMcq('${item.uid}', ${optIdx})">
+          <span>(${labels[optIdx]}) ${escapeHtml(optText)}</span>
+        </label>
+      `;
+    });
+    answerHtml += '</div>';
+
+    const expClass = isSubmitted ? 'exp-box show' : 'exp-box';
+    const statusIcon = isSubmitted
+      ? (right ? '✅ 答對' : `❌ 答錯（正解：${labels[item.ans]}）`)
+      : (item.dynamic ? `${item.secTag}・動態` : item.secTag);
+
+    html += `
+      <div class="${cardClass}" id="card_${item.uid}">
+        <div class="q-header">
+          <div class="q-text"><span style="color:var(--primary-dark);">第 ${index + 1} 題：</span>【${escapeHtml(item.secTag)}】${escapeHtml(item.q)}</div>
+          <span class="q-tag">${statusIcon}</span>
+        </div>
+        ${codeHtml}
+        ${answerHtml}
+        <div class="${expClass}"><b>【解析】</b>${escapeHtml(item.exp)}</div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+}
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function selectMcq(uid, optIdx) {
+  if (isSubmitted) return;
+  userAnswers[uid] = optIdx;
+  updateProgress();
+}
+
+function updateProgress() {
+  const answered = currentList.filter(q => userAnswers[q.uid] !== undefined).length;
+  document.getElementById('progressBadge').textContent = `已作答：${answered} / ${currentList.length} 題`;
+}
+
+function resetAnswers() {
+  if (!confirm('確定要清空目前的作答紀錄並重新作答嗎？')) return;
+  isSubmitted = false;
+  userAnswers = {};
+  document.getElementById('scoreBanner').classList.remove('show');
+  renderQuestions();
+  updateProgress();
+  startTimer();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function submitQuiz() {
+  const unanswered = currentList.filter(q => userAnswers[q.uid] === undefined).length;
+  if (unanswered > 0) {
+    if (!confirm(`還有 ${unanswered} 題尚未作答，確定要直接交卷批改嗎？`)) return;
+  }
+  isSubmitted = true;
+  let rightCount = 0;
+  currentList.forEach(q => {
+    if (isQuestionCorrect(q)) rightCount++;
+  });
+  const total = currentList.length;
+  const score = total > 0 ? Math.round((rightCount / total) * 1000) / 10 : 0;
+
+  const sClass = document.getElementById('stuClass').value || '未填班級';
+  const sNo = document.getElementById('stuNo').value || '未填座號';
+  const sName = document.getElementById('stuName').value || '未填姓名';
+
+  document.getElementById('scoreStudentInfo').textContent = `${sClass} ｜ ${sNo} 號 ｜ ${sName}`;
+  document.getElementById('scoreValue').textContent = `${score} 分`;
+  document.getElementById('scoreDetail').textContent = `共 ${total} 題，答對 ${rightCount} 題，答錯 ${total - rightCount} 題（作答時間：${document.getElementById('timerBadge').textContent.replace('⏱️ ','')}）`;
+  document.getElementById('scoreBanner').classList.add('show');
+
+  renderQuestions();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function exportResultCSV() {
+  const sClass = document.getElementById('stuClass').value || '';
+  const sNo = document.getElementById('stuNo').value || '';
+  const sName = document.getElementById('stuName').value || '';
+  const labels = ['A', 'B', 'C', 'D'];
+  let csv = '\uFEFF班級,座號,姓名,題號,題目,學生作答,正確答案,結果\n';
+  currentList.forEach((q, idx) => {
+    const uAns = userAnswers[q.uid] !== undefined ? `${labels[userAnswers[q.uid]]} (${q.opts[userAnswers[q.uid]]})` : '未作答';
+    const cAns = `${labels[q.ans]} (${q.opts[q.ans]})`;
+    const res = isQuestionCorrect(q) ? '正確' : '錯誤';
+    const fullText = q.code ? `${q.q} [程式: ${q.code.replace(/\n/g, ' ')}]` : q.q;
+    const cleanQ = '"' + fullText.replace(/"/g, '""').replace(/\n/g, ' ') + '"';
+    csv += `"${sClass}","${sNo}","${sName}",${idx+1},${cleanQ},"${uAns.replace(/"/g, '""')}","${cAns.replace(/"/g, '""')}",${res}\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `程式設計實習CH5測驗成績_${sClass}_${sNo}_${sName || '學生'}.csv`;
+  a.click();
+}
+
+applyFilter();
+</script>
+</body>
+</html>
